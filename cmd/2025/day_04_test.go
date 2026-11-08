@@ -312,8 +312,7 @@ func BenchmarkCanMoveRoll(b *testing.B) {
 		{true, false, true, true, true},
 		{false, true, false, true, true},
 	}
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		_ = canMoveRoll(grid, 2, 2)
 	}
 }
@@ -337,8 +336,7 @@ func BenchmarkDay04Part1(b *testing.B) {
 		".@.@.@.@.@",
 		"@@@@@@@@@@",
 	}
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		_ = cfg.day04part1(instructions)
 	}
 }
@@ -362,8 +360,7 @@ func BenchmarkDay04Part2(b *testing.B) {
 		".@.@.@.@.@",
 		"@@@@@@@@@@",
 	}
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		_ = cfg.day04part2(instructions)
 	}
 }

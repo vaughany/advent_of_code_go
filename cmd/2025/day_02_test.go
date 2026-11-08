@@ -259,26 +259,29 @@ func TestDay02Part2(t *testing.T) {
 func BenchmarkDay02CheckInvalid(b *testing.B) {
 	cfg := &config{}
 	inputs := []int{0, 1, 12, 55, 123, 6464, 123123, 1234, 1111, 123456, 999999, 12345678}
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	i := 0
+	for b.Loop() {
 		_ = cfg.day02CheckInvalid(inputs[i%len(inputs)])
+		i++
 	}
 }
 
 func BenchmarkDay02CheckInvalid2(b *testing.B) {
 	cfg := &config{}
 	inputs := []int{0, 1, 12, 55, 111, 123, 1212, 1234, 1111, 123123, 12341234, 1212121212, 1111111111}
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	i := 0
+	for b.Loop() {
 		_ = cfg.day02CheckInvalid2(inputs[i%len(inputs)])
+		i++
 	}
 }
 
 func BenchmarkAllSame(b *testing.B) {
 	inputs := []string{"", "a", "aa", "aaa", "abc", "1111111", "1234567", "aaaaaaaa"}
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	i := 0
+	for b.Loop() {
 		_ = allSame(inputs[i%len(inputs)])
+		i++
 	}
 }
 
@@ -296,10 +299,11 @@ func BenchmarkRepeatedBlocks(b *testing.B) {
 		{"123123123", 3},
 		{"abcdefgh", 2},
 	}
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	i := 0
+	for b.Loop() {
 		tt := inputs[i%len(inputs)]
 		_ = repeatedBlocks(tt.s, tt.blocks)
+		i++
 	}
 }
 
@@ -317,9 +321,10 @@ func BenchmarkDay02Part1(b *testing.B) {
 		"100-200,300-400,500-600",
 		"1-1000,2000-3000",
 	}
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	i := 0
+	for b.Loop() {
 		_ = cfg.day02part1(instructions[i%len(instructions)])
+		i++
 	}
 }
 
@@ -337,8 +342,9 @@ func BenchmarkDay02Part2(b *testing.B) {
 		"100-200,300-400,500-600",
 		"1-1000,2000-3000",
 	}
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	i := 0
+	for b.Loop() {
 		_ = cfg.day02part2(instructions[i%len(instructions)])
+		i++
 	}
 }

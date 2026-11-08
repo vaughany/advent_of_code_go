@@ -287,9 +287,10 @@ func BenchmarkIsFresh(b *testing.B) {
 		{from: 70, to: 80},
 	}
 	ingredients := []int{1, 4, 8, 12, 17, 25, 32, 50, 75, 100}
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	i := 0
+	for b.Loop() {
 		_ = isFresh(ranges, ingredients[i%len(ingredients)])
+		i++
 	}
 }
 
@@ -324,8 +325,7 @@ func BenchmarkDay05Part1(b *testing.B) {
 		"450",
 		"500",
 	}
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		_ = cfg.day05part1(instructions)
 	}
 }
@@ -362,8 +362,7 @@ func BenchmarkDay05Part2(b *testing.B) {
 		"500-510",
 		"505-515",
 	}
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		_ = cfg.day05part2(instructions)
 	}
 }

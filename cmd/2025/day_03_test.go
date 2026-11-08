@@ -205,9 +205,10 @@ func BenchmarkDay03DigitsToInt(b *testing.B) {
 		{1, 2, 3, 4, 5},
 		{9, 8, 7, 6, 5, 4, 3, 2, 1, 0},
 	}
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	i := 0
+	for b.Loop() {
 		_ = cfg.day03DigitsToInt(inputs[i%len(inputs)])
+		i++
 	}
 }
 
@@ -225,8 +226,7 @@ func BenchmarkDay03Part1(b *testing.B) {
 		"123",
 		"45678901234567890123",
 	}
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		_ = cfg.day03part1(instructions)
 	}
 }
@@ -245,8 +245,7 @@ func BenchmarkDay03Part2(b *testing.B) {
 		"123456789012",
 		"99999999999999999999",
 	}
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		_ = cfg.day03part2(instructions)
 	}
 }
