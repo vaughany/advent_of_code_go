@@ -1,8 +1,22 @@
 package main
 
 import (
+	"io/fs"
+	"strings"
 	"testing"
 )
+
+// day11LoadSample2 reads the Part 2 sample network from the embedded inputs/11-sample2.txt.
+func day11LoadSample2(tb testing.TB) []string {
+	tb.Helper()
+
+	data, err := fs.ReadFile(embeddedFiles, "inputs/11-sample2.txt")
+	if err != nil {
+		tb.Fatal(err)
+	}
+
+	return strings.Split(strings.TrimSuffix(string(data), "\n"), "\n")
+}
 
 var day11Sample = []string{
 	"aaa: you hhh",
@@ -56,8 +70,33 @@ func TestDay11CountPaths(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := day11CountPaths(tt.start, tt.graph, make(map[string]int)); got != tt.want {
+			if got := day11CountPaths(tt.graph, tt.start, "out"); got != tt.want {
 				t.Errorf("day11CountPaths(%q) = %d, want %d", tt.start, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestDay11CountPathsBetween(t *testing.T) {
+	graph := parseDay11(day11LoadSample2(t))
+
+	tests := []struct {
+		from, to string
+		want     int
+	}{
+		{from: "svr", to: "out", want: 8},
+		{from: "svr", to: "fft", want: 1},
+		{from: "fft", to: "dac", want: 1},
+		{from: "dac", to: "out", want: 2},
+		{from: "dac", to: "fft", want: 0},
+		{from: "svr", to: "dac", want: 2},
+		{from: "fft", to: "out", want: 4},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.from+"->"+tt.to, func(t *testing.T) {
+			if got := day11CountPaths(graph, tt.from, tt.to); got != tt.want {
+				t.Errorf("day11CountPaths(%q, %q) = %d, want %d", tt.from, tt.to, got, tt.want)
 			}
 		})
 	}
@@ -70,7 +109,7 @@ func TestDay11CountPathsLoop(t *testing.T) {
 		}
 	}()
 	graph := map[string][]string{"you": {"aaa"}, "aaa": {"bbb"}, "bbb": {"aaa", "out"}}
-	day11CountPaths("you", graph, make(map[string]int))
+	day11CountPaths(graph, "you", "out")
 }
 
 func TestDay11Part1(t *testing.T) {
@@ -95,6 +134,44 @@ func TestDay11Part1(t *testing.T) {
 	}
 }
 
+func TestDay11Part2(t *testing.T) {
+	cfg := &config{}
+
+	tests := []struct {
+		name         string
+		instructions []string
+		want         int
+	}{
+		{name: "empty input", instructions: []string{}, want: 0},
+		{name: "sample input (11-sample2.txt)", instructions: day11LoadSample2(t), want: 2},
+		{
+			// Both qualifying paths visit dac before fft, exercising the second order.
+			name:         "dac before fft",
+			instructions: []string{"svr: dac", "dac: aaa bbb", "aaa: fft", "bbb: fft", "fft: out"},
+			want:         2,
+		},
+		{
+			// One path skips fft entirely, so only one qualifies.
+			name:         "path missing fft",
+			instructions: []string{"svr: dac", "dac: fft out", "fft: out"},
+			want:         1,
+		},
+		{
+			name:         "paths multiply across stretches",
+			instructions: []string{"svr: aaa bbb", "aaa: fft", "bbb: fft", "fft: ccc ddd eee", "ccc: dac", "ddd: dac", "eee: dac", "dac: out"},
+			want:         6, // 2 ways to fft × 3 ways to dac × 1 way to out.
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := cfg.day11part2(tt.instructions); got != tt.want {
+				t.Errorf("day11part2() = %d, want %d", got, tt.want)
+			}
+		})
+	}
+}
+
 func BenchmarkParseDay11(b *testing.B) {
 	for b.Loop() {
 		_ = parseDay11(day11Sample)
@@ -104,7 +181,7 @@ func BenchmarkParseDay11(b *testing.B) {
 func BenchmarkDay11CountPaths(b *testing.B) {
 	graph := parseDay11(day11Sample)
 	for b.Loop() {
-		_ = day11CountPaths("you", graph, make(map[string]int))
+		_ = day11CountPaths(graph, "you", "out")
 	}
 }
 
@@ -112,5 +189,13 @@ func BenchmarkDay11Part1(b *testing.B) {
 	cfg := &config{}
 	for b.Loop() {
 		_ = cfg.day11part1(day11Sample)
+	}
+}
+
+func BenchmarkDay11Part2(b *testing.B) {
+	cfg := &config{}
+	instructions := day11LoadSample2(b)
+	for b.Loop() {
+		_ = cfg.day11part2(instructions)
 	}
 }

@@ -37,40 +37,53 @@ func parseDay11(instructions []string) map[string][]string {
 // day11InProgress marks a device whose paths are still being counted, so that reaching it again means the network contains a loop.
 const day11InProgress = -1
 
-// day11CountPaths returns the number of distinct paths from node to "out", caching each device's count in memo. It panics if it finds a loop, as the
-// number of paths would then be infinite.
-func day11CountPaths(node string, graph map[string][]string, memo map[string]int) int {
-	if node == "out" {
-		return 1
-	}
+// day11CountPaths returns the number of distinct paths from "from" to "to". It panics if it finds a loop, as the number of paths would then be infinite.
+func day11CountPaths(graph map[string][]string, from, to string) int {
+	memo := make(map[string]int)
 
-	if value, ok := memo[node]; ok {
-		if value == day11InProgress {
-			panic(fmt.Sprintf("day 11: loop detected at device %q", node))
+	var count func(node string) int
+	count = func(node string) int {
+		if node == to {
+			return 1
 		}
-		return value
+
+		if value, ok := memo[node]; ok {
+			if value == day11InProgress {
+				panic(fmt.Sprintf("day 11: loop detected at device %q", node))
+			}
+			return value
+		}
+
+		memo[node] = day11InProgress
+
+		total := 0
+		for _, nextNode := range graph[node] {
+			total += count(nextNode)
+		}
+
+		memo[node] = total
+
+		return total
 	}
 
-	memo[node] = day11InProgress
-
-	total := 0
-	for _, nextNode := range graph[node] {
-		total += day11CountPaths(nextNode, graph, memo)
-	}
-
-	memo[node] = total
-
-	return total
+	return count(from)
 }
 
 // 2025-11-1: 423
 func (cfg *config) day11part1(instructions []string) int {
 	graph := parseDay11(instructions)
 
-	return day11CountPaths("you", graph, make(map[string]int))
+	return day11CountPaths(graph, "you", "out")
 }
 
-// 2025-11-2:
+// 2025-11-2: 333657640517376
+// With no loops, a path through both fft and dac splits into three independent stretches, so the number of such paths is the product of the paths along
+// each stretch. Both orders are added; in a loop-free network at least one of them is zero.
 func (cfg *config) day11part2(instructions []string) int {
-	return 0
+	graph := parseDay11(instructions)
+
+	fftFirst := day11CountPaths(graph, "svr", "fft") * day11CountPaths(graph, "fft", "dac") * day11CountPaths(graph, "dac", "out")
+	dacFirst := day11CountPaths(graph, "svr", "dac") * day11CountPaths(graph, "dac", "fft") * day11CountPaths(graph, "fft", "out")
+
+	return fftFirst + dacFirst
 }
