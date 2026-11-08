@@ -1,6 +1,8 @@
-package support
+package grid
 
 import (
+	"strings"
+
 	"vaughany.com/advent_of_code_go/internal/output"
 )
 
@@ -11,17 +13,17 @@ const (
 
 func PrintGrid(grid [][]bool) {
 	for i := range grid {
-		var line string
+		var line strings.Builder
 
-		for j := range grid {
+		for j := range grid[i] {
 			if grid[i][j] {
-				line += filled
+				line.WriteString(filled)
 			} else {
-				line += empty
+				line.WriteString(empty)
 			}
 		}
 
-		output.Info(line)
+		output.Info(line.String())
 	}
 }
 

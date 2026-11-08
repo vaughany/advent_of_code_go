@@ -16,20 +16,20 @@ func (cfg *config) day15(loader loaders.Loader) error {
 	if err != nil {
 		return err
 	}
-	if cfg.timing {
+	if cfg.Timing {
 		output.TimeInfo(output.InfoTypeSetup, time.Since(timingStart))
 	}
 
 	timingPartOne := time.Now()
 	output.AnswerPart1(cfg.day15part1(instructions))
-	if cfg.timing {
+	if cfg.Timing {
 		output.TimeInfo(output.InfoTypeOne, time.Since(timingPartOne))
 	}
 
 	timingPartTwo := time.Now()
 	output.AnswerPart2(cfg.day15part2(instructions))
 
-	if cfg.timing {
+	if cfg.Timing {
 		output.TimeInfo(output.InfoTypeTwo, time.Since(timingPartTwo))
 
 		output.TimeInfo(output.InfoTypeBoth, time.Since(timingPartOne))

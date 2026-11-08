@@ -5,11 +5,13 @@ import (
 	"strconv"
 
 	"vaughany.com/advent_of_code_go/internal/loaders"
+	"vaughany.com/advent_of_code_go/internal/runner"
 )
 
-func (cfg *config) day01() error {
-	return runDayWithInput(
-		cfg,
+func (cfg *config) day01(loader loaders.Loader) error {
+	return runner.RunDay(
+		cfg.Options,
+		loader,
 		loaders.GetStrings,
 		cfg.day01part1,
 		cfg.day01part2,
@@ -44,7 +46,7 @@ func (cfg *config) day01part1(instructions []string) int {
 			totalZero++
 		}
 
-		if cfg.debug {
+		if cfg.Debug {
 			fmt.Println("position:", position)
 		}
 	}
@@ -91,7 +93,7 @@ func (cfg *config) day01part2(instructions []string) int {
 		// Add all the things.
 		totalZero += passes + land
 
-		if cfg.debug {
+		if cfg.Debug {
 			fmt.Println("position:", cfg.day01mod100(position), "totalZero:", totalZero)
 		}
 	}

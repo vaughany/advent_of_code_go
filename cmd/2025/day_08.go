@@ -6,11 +6,13 @@ import (
 	"strings"
 
 	"vaughany.com/advent_of_code_go/internal/loaders"
+	"vaughany.com/advent_of_code_go/internal/runner"
 )
 
-func (cfg *config) day08() error {
-	return runDayWithInput(
-		cfg,
+func (cfg *config) day08(loader loaders.Loader) error {
+	return runner.RunDay(
+		cfg.Options,
+		loader,
 		loaders.GetStrings,
 		cfg.day08part1,
 		cfg.day08part2,
@@ -80,7 +82,7 @@ func (cfg *config) day08part1(instructions []string) int {
 
 	// Specific details given for the sample data / main data.
 	pairsToConnect := 1000
-	if cfg.sample {
+	if cfg.Sample {
 		pairsToConnect = 10
 	}
 

@@ -4,11 +4,13 @@ import (
 	"fmt"
 
 	"vaughany.com/advent_of_code_go/internal/loaders"
+	"vaughany.com/advent_of_code_go/internal/runner"
 )
 
-func (cfg *config) day06() error {
-	return runDayWithInputSpecial(
-		cfg,
+func (cfg *config) day06(loader loaders.Loader) error {
+	return runner.RunDayWithExtra(
+		cfg.Options,
+		loader,
 		loaders.GetStrings,
 		cfg.day06part1,
 		cfg.day06part2,
@@ -132,7 +134,7 @@ func (cfg *config) day06part1(instructions []string) (total int, listOfPaths []x
 		}
 	}
 
-	if cfg.debug {
+	if cfg.Debug {
 		day06DrawGrid(grid)
 	}
 
@@ -265,7 +267,7 @@ func (cfg *config) day06part2(instructions []string, listOfPaths []xy) (total in
 			if grid[guardY][guardX].count > 3 {
 				total++
 
-				if cfg.debug {
+				if cfg.Debug {
 					day06DrawGrid2(grid)
 				}
 

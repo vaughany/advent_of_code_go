@@ -15,20 +15,20 @@ func (cfg *config) day14(loader loaders.Loader) error {
 	if err != nil {
 		return err
 	}
-	if cfg.timing {
+	if cfg.Timing {
 		output.TimeInfo(output.InfoTypeSetup, time.Since(timingStart))
 	}
 
 	timingPartOne := time.Now()
 	output.AnswerPart1(cfg.day14part1(instructions))
-	if cfg.timing {
+	if cfg.Timing {
 		output.TimeInfo(output.InfoTypeOne, time.Since(timingPartOne))
 	}
 
 	timingPartTwo := time.Now()
 	output.AnswerPart2(cfg.day14part2(instructions))
 
-	if cfg.timing {
+	if cfg.Timing {
 		output.TimeInfo(output.InfoTypeTwo, time.Since(timingPartTwo))
 
 		output.TimeInfo(output.InfoTypeBoth, time.Since(timingPartOne))
@@ -72,9 +72,9 @@ func (cfg *config) day14part1(instructions [][]string) (result int) {
 		}
 	}
 
-	if cfg.debug {
-		displayGrid(instructions)
-	}
+	// if cfg.Debug {
+	// 	displayGrid(instructions)
+	// }
 
 	return
 }

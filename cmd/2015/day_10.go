@@ -17,23 +17,23 @@ func (cfg *config) day10(loader loaders.Loader) error {
 	if err != nil {
 		return err
 	}
-	if cfg.timing {
+	if cfg.Timing {
 		output.TimeInfo(output.InfoTypeSetup, time.Since(timingStart))
 	}
 
 	timingPartOne := time.Now()
 	output.AnswerPart1(cfg.day01part1(instructions))
-	if cfg.timing {
+	if cfg.Timing {
 		output.TimeInfo(output.InfoTypeOne, time.Since(timingPartOne))
 	}
 
 	timingPartTwo := time.Now()
 	output.AnswerPart2(cfg.day01part2(instructions))
-	if cfg.timing {
+	if cfg.Timing {
 		output.TimeInfo(output.InfoTypeTwo, time.Since(timingPartTwo))
 	}
 
-	if cfg.timing {
+	if cfg.Timing {
 		output.TimeInfo(output.InfoTypeBoth, time.Since(timingPartOne))
 		output.TimeInfo(output.InfoTypeEverything, time.Since(timingStart))
 	}
@@ -49,7 +49,7 @@ func (cfg *config) day01part1(instruction string) int {
 	for i := 1; i <= iterations; i++ {
 		input = lookAndSay(input)
 
-		if cfg.debug {
+		if cfg.Debug {
 			fmt.Println("iteration", i, "len", len(input))
 		}
 	}
@@ -65,7 +65,7 @@ func (cfg *config) day01part2(instruction string) int {
 	for i := 1; i <= iterations; i++ {
 		input = lookAndSay(input)
 
-		if cfg.debug {
+		if cfg.Debug {
 			fmt.Println("iteration", i, "len", len(input))
 		}
 	}

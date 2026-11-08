@@ -63,7 +63,7 @@ func (cfg *config) day02part1(instructions []string) (totalPossible int) {
 	}
 
 	for i, p := range possible {
-		if p == true {
+		if p {
 			totalPossible += i + 1
 		}
 	}

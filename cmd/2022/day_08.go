@@ -53,12 +53,12 @@ func (cfg *config) day08part1(instructions []string) int {
 		}
 	}
 
-	if cfg.debug {
+	if cfg.Debug {
 		day08drawGrid(grid)
 	}
 
 	// Print the grid, but ignore the perimeter trees.
-	if cfg.debug {
+	if cfg.Debug {
 		for y := 1; y <= len(grid)-2; y++ {
 			for x := 1; x <= len(grid[0])-2; x++ {
 				fmt.Print(grid[x][y])
@@ -74,7 +74,7 @@ func (cfg *config) day08part1(instructions []string) int {
 				break
 			}
 
-			if cfg.debug {
+			if cfg.Debug {
 				fmt.Printf("x: %d, y: %d, id: %d\n", x, y, grid[x][y])
 			}
 
@@ -83,7 +83,7 @@ func (cfg *config) day08part1(instructions []string) int {
 			// UP:
 			visible = true
 			for j := 1; j <= y; j++ {
-				if cfg.debug {
+				if cfg.Debug {
 					fmt.Println("UP:", grid[x][y-j])
 				}
 				if grid[x][y-j] >= grid[x][y] {
@@ -100,7 +100,7 @@ func (cfg *config) day08part1(instructions []string) int {
 			// DOWN:
 			visible = true
 			for j := y; j <= len(grid)-2; j++ {
-				if cfg.debug {
+				if cfg.Debug {
 					fmt.Println("DOWN:", grid[x][j+1])
 				}
 				if grid[x][j+1] >= grid[x][y] {
@@ -117,7 +117,7 @@ func (cfg *config) day08part1(instructions []string) int {
 			// LEFT:
 			visible = true
 			for j := 1; j <= x; j++ {
-				if cfg.debug {
+				if cfg.Debug {
 					fmt.Println("LEFT:", grid[x-j][y])
 				}
 				if grid[x-j][y] >= grid[x][y] {
@@ -134,7 +134,7 @@ func (cfg *config) day08part1(instructions []string) int {
 			// RIGHT:
 			visible = true
 			for j := x; j <= len(grid)-2; j++ {
-				if cfg.debug {
+				if cfg.Debug {
 					fmt.Println("RIGHT:", grid[j+1][y])
 				}
 				if grid[j+1][y] >= grid[x][y] {
@@ -176,7 +176,7 @@ func (cfg *config) day08part2(instructions []string) int {
 		}
 	}
 
-	if cfg.debug {
+	if cfg.Debug {
 		day08drawGrid(grid)
 	}
 
@@ -186,7 +186,7 @@ func (cfg *config) day08part2(instructions []string) int {
 				break
 			}
 
-			if cfg.debug {
+			if cfg.Debug {
 				fmt.Printf("x: %d, y: %d, id: %d\n", x, y, grid[x][y])
 			}
 
@@ -203,7 +203,7 @@ func (cfg *config) day08part2(instructions []string) int {
 			if uc == 0 {
 				uc = 1
 			}
-			if cfg.debug {
+			if cfg.Debug {
 				fmt.Println("UP:", uc)
 			}
 
@@ -220,7 +220,7 @@ func (cfg *config) day08part2(instructions []string) int {
 			if dc == 0 {
 				dc = 1
 			}
-			if cfg.debug {
+			if cfg.Debug {
 				fmt.Println("DOWN:", dc)
 			}
 
@@ -237,7 +237,7 @@ func (cfg *config) day08part2(instructions []string) int {
 			if lc == 0 {
 				lc = 1
 			}
-			if cfg.debug {
+			if cfg.Debug {
 				fmt.Println("LEFT:", lc)
 			}
 
@@ -254,7 +254,7 @@ func (cfg *config) day08part2(instructions []string) int {
 			if rc == 0 {
 				rc = 1
 			}
-			if cfg.debug {
+			if cfg.Debug {
 				fmt.Println("RIGHT:", rc)
 			}
 

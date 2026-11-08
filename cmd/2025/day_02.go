@@ -5,11 +5,13 @@ import (
 	"strings"
 
 	"vaughany.com/advent_of_code_go/internal/loaders"
+	"vaughany.com/advent_of_code_go/internal/runner"
 )
 
-func (cfg *config) day02() error {
-	return runDayWithInput(
-		cfg,
+func (cfg *config) day02(loader loaders.Loader) error {
+	return runner.RunDay(
+		cfg.Options,
+		loader,
 		loaders.GetString,
 		cfg.day02part1,
 		cfg.day02part2,

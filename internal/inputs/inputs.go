@@ -1,7 +1,6 @@
-package support
+package inputs
 
 import (
-	"embed"
 	"errors"
 	"fmt"
 	"io"
@@ -13,14 +12,19 @@ import (
 	"text/tabwriter"
 	"time"
 
+	"vaughany.com/advent_of_code_go/internal/aocconfig"
 	"vaughany.com/advent_of_code_go/internal/output"
 )
 
+// ErrNotFound is returned when a puzzle input is not (yet) available.
+var ErrNotFound = errors.New("puzzle input not found")
+
+// PrintAllFilenames prints the name and size of every file in the supplied file system.
 // https://gist.github.com/clarkmcc/1fdab4472283bb68464d066d6b4169bc?permalink_comment_id=4405804#gistcomment-4405804
-func GetAllFilenames(efs *embed.FS) error {
+func PrintAllFilenames(fsys fs.FS) error {
 	var files []string
 
-	err := fs.WalkDir(efs, ".", func(path string, d fs.DirEntry, err error) error {
+	err := fs.WalkDir(fsys, ".", func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
@@ -34,7 +38,7 @@ func GetAllFilenames(efs *embed.FS) error {
 			return err
 		}
 
-		files = append(files, fmt.Sprintf("%s\t%d", path[7:], info.Size()))
+		files = append(files, fmt.Sprintf("%s\t%d", strings.TrimPrefix(path, "inputs/"), info.Size()))
 
 		return nil
 	})
@@ -72,6 +76,7 @@ func loadCookie() (string, error) {
 // GetPuzzleInput downloads a puzzle input file for the given year and day.
 // It reads the session cookie from a .cookie file in the current directory.
 // The session cookie must be exactly 128 characters.
+// If the input is not available, the returned error wraps ErrNotFound.
 func GetPuzzleInput(year, day int) error {
 	// Load that cookie.
 	cookie, err := loadCookie()
@@ -89,6 +94,7 @@ func GetPuzzleInput(year, day int) error {
 		return err
 	}
 
+	req.Header.Set("User-Agent", aocconfig.UserAgent)
 	req.AddCookie(&http.Cookie{
 		Name:  "session",
 		Value: cookie,
@@ -99,6 +105,10 @@ func GetPuzzleInput(year, day int) error {
 		return err
 	}
 	defer resp.Body.Close()
+
+	if resp.StatusCode == http.StatusNotFound {
+		return fmt.Errorf("%d day %02d: %w", year, day, ErrNotFound)
+	}
 
 	if resp.StatusCode != http.StatusOK {
 		return fmt.Errorf("expected 200 OK, received %d %s", resp.StatusCode, http.StatusText(resp.StatusCode))
@@ -116,7 +126,7 @@ func GetPuzzleInput(year, day int) error {
 	}
 
 	// This path references the path within the code repository and will not work if using a compiled binary.
-	filename := fmt.Sprintf("./cmd/%d/inputs/%.2d.txt", year, day)
+	filename := fmt.Sprintf("./cmd/%d/inputs/%02d.txt", year, day)
 	err = os.WriteFile(filename, bodyBytes, 0664)
 	if err != nil {
 		return err
@@ -127,18 +137,19 @@ func GetPuzzleInput(year, day int) error {
 	return nil
 }
 
-// ServeInputs creates a http web server on the supplied address, and serves the inputs from the supplied embedded file system.
-func ServeInputs(efs *embed.FS, address string) error {
-	serverRoot, err := fs.Sub(efs, "inputs")
+// ServeInputs creates a http web server on the supplied address, and serves the inputs from the supplied file system.
+func ServeInputs(fsys fs.FS, address string) error {
+	serverRoot, err := fs.Sub(fsys, "inputs")
 	if err != nil {
 		return err
 	}
 
-	http.Handle("/", http.FileServer(http.FS(serverRoot)))
+	mux := http.NewServeMux()
+	mux.Handle("/", http.FileServer(http.FS(serverRoot)))
 
 	output.Info("Running web server on http://" + address)
 
-	err = http.ListenAndServe(address, nil)
+	err = http.ListenAndServe(address, mux)
 	if err != nil {
 		return err
 	}
@@ -156,7 +167,7 @@ func GetAllPuzzleInputs(startYear, endYear int, skipExisting bool) error {
 	for year := startYear; year <= endYear; year++ {
 		output.Info(fmt.Sprintf("Year %d", year))
 
-		for day := 1; day <= 25; day++ {
+		for day := 1; day <= aocconfig.DaysInYear(year); day++ {
 			filename := fmt.Sprintf("./cmd/%d/inputs/%02d.txt", year, day)
 
 			// Skip if file exists and skipExisting is true
@@ -169,22 +180,16 @@ func GetAllPuzzleInputs(startYear, endYear int, skipExisting bool) error {
 
 			output.Info(fmt.Sprintf("Downloading %d day %02d", year, day))
 			err := GetPuzzleInput(year, day)
-			if err != nil {
-				// Check if it's a 404 error (day not available)
-				errStr := err.Error()
-				if strings.Contains(errStr, "404") || strings.Contains(errStr, "Not Found") {
-					output.Info(fmt.Sprintf("day %02d not available (404)", day))
-					continue
-				}
-
+			switch {
+			case errors.Is(err, ErrNotFound):
+				output.Info(fmt.Sprintf("day %02d not available (404)", day))
+			case err != nil:
 				// For other errors, log and count as failure
 				output.Info(fmt.Sprintf("failed to download: %v", err))
 				failedDownloads++
-
-				continue
 			}
 
-			// Rate limiting delay
+			// Rate limiting delay, after every request whether it succeeded or not.
 			sleepSeconds := 5 + rand.Intn(6)
 			output.Info(fmt.Sprintf("sleeping for %d seconds", sleepSeconds))
 			time.Sleep(time.Second * time.Duration(sleepSeconds))

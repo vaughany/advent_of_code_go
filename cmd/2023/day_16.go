@@ -15,20 +15,20 @@ func (cfg *config) day16(loader loaders.Loader) error {
 	if err != nil {
 		return err
 	}
-	if cfg.timing {
+	if cfg.Timing {
 		output.TimeInfo(output.InfoTypeSetup, time.Since(timingStart))
 	}
 
 	timingPartOne := time.Now()
 	output.AnswerPart1(cfg.day16part1(instructions))
-	if cfg.timing {
+	if cfg.Timing {
 		output.TimeInfo(output.InfoTypeOne, time.Since(timingPartOne))
 	}
 
 	timingPartTwo := time.Now()
 	output.AnswerPart2(cfg.day16part2(instructions))
 
-	if cfg.timing {
+	if cfg.Timing {
 		output.TimeInfo(output.InfoTypeTwo, time.Since(timingPartTwo))
 
 		output.TimeInfo(output.InfoTypeBoth, time.Since(timingPartOne))
@@ -61,7 +61,7 @@ func (cfg *config) day16part1(instructions [][]string) (result int) {
 
 	// ~50 is fine for sample data, ~800 needed for main data.
 	numLoops := 800
-	if cfg.sample {
+	if cfg.Sample {
 		numLoops = 50
 	}
 

@@ -1,21 +1,20 @@
 package loaders
 
 import (
-	"bufio"
-	"embed"
 	"fmt"
+	"io/fs"
 	"strconv"
 	"strings"
 )
 
 type Loader struct {
-	fs        embed.FS
+	fs        fs.FS
 	year, day int
 	sample    bool
 	filename  string
 }
 
-func NewLoader(fs embed.FS, year, day int, sample bool) Loader {
+func NewLoader(fsys fs.FS, year, day int, sample bool) Loader {
 	suffix := ""
 	if sample {
 		suffix = "-sample"
@@ -24,7 +23,7 @@ func NewLoader(fs embed.FS, year, day int, sample bool) Loader {
 	filename := fmt.Sprintf("inputs/%02d%s.txt", day, suffix)
 
 	return Loader{
-		fs:       fs,
+		fs:       fsys,
 		year:     year,
 		day:      day,
 		sample:   sample,
@@ -32,26 +31,21 @@ func NewLoader(fs embed.FS, year, day int, sample bool) Loader {
 	}
 }
 
-// loadFile reads a file from embedded filesystem with one or more lines and return an array of strings.
+// loadFile reads a file from the file system with one or more lines and returns a slice of strings.
+// Unlike bufio.Scanner, there is no limit on line length.
 func (l *Loader) loadFile() ([]string, error) {
-	file, err := l.fs.Open(l.filename)
+	data, err := fs.ReadFile(l.fs, l.filename)
 	if err != nil {
 		return nil, err
 	}
-	defer file.Close()
 
-	var lines []string
-	scanner := bufio.NewScanner(file)
-	for scanner.Scan() {
-		lines = append(lines, scanner.Text())
+	if len(data) == 0 {
+		return nil, fmt.Errorf("input file '%s' has no lines", l.filename)
 	}
 
-	if err := scanner.Err(); err != nil {
-		return lines, err
-	}
-
-	if len(lines) < 1 {
-		return lines, fmt.Errorf("input file '%s' has no lines", l.filename)
+	lines := strings.Split(strings.TrimSuffix(string(data), "\n"), "\n")
+	for i, line := range lines {
+		lines[i] = strings.TrimSuffix(line, "\r")
 	}
 
 	return lines, nil
@@ -98,6 +92,7 @@ func GetString(loader Loader) (string, error) {
 }
 
 // GetInts takes a file where every line is an int, and returns a slice of ints.
+// A blank line is an error: use GetIntGroups for blank-line-separated groups of ints.
 func GetInts(loader Loader) ([]int, error) {
 	data, err := GetStrings(loader)
 	if err != nil {
@@ -105,20 +100,49 @@ func GetInts(loader Loader) ([]int, error) {
 	}
 
 	output := make([]int, 0, len(data))
-	for _, line := range data {
-		var num int
-
-		// If the line is blank, return 0. TODO: this may bite me in the butt at some point.
-		if line == "" {
-			num = 0
-		} else {
-			num, err = strconv.Atoi(line)
-			if err != nil {
-				return nil, err
-			}
+	for i, line := range data {
+		num, err := strconv.Atoi(line)
+		if err != nil {
+			return nil, fmt.Errorf("line %d: %w", i+1, err)
 		}
 
 		output = append(output, num)
+	}
+
+	return output, nil
+}
+
+// GetIntGroups takes a file of ints, one per line, in groups separated by blank lines, and returns a slice of groups.
+func GetIntGroups(loader Loader) ([][]int, error) {
+	data, err := GetStrings(loader)
+	if err != nil {
+		return nil, err
+	}
+
+	var (
+		output [][]int
+		group  []int
+	)
+	for i, line := range data {
+		if line == "" {
+			if len(group) > 0 {
+				output = append(output, group)
+				group = nil
+			}
+
+			continue
+		}
+
+		num, err := strconv.Atoi(line)
+		if err != nil {
+			return nil, fmt.Errorf("line %d: %w", i+1, err)
+		}
+
+		group = append(group, num)
+	}
+
+	if len(group) > 0 {
+		output = append(output, group)
 	}
 
 	return output, nil
@@ -136,7 +160,7 @@ func GetInt(loader Loader) (int, error) {
 	return output[0], nil
 }
 
-// Get2DInts takes a file where every line is multiple strings separated by spaces, and returns [][]int (2D slice of ints).
+// Get2DInts takes a file where every line is multiple ints separated by whitespace, and returns [][]int (2D slice of ints).
 func Get2DInts(loader Loader) ([][]int, error) {
 	input, err := GetStrings(loader)
 	if err != nil {
@@ -145,7 +169,7 @@ func Get2DInts(loader Loader) ([][]int, error) {
 
 	output := make([][]int, 0, len(input))
 	for _, lineStr := range input {
-		lineSlice := strings.Split(lineStr, " ")
+		lineSlice := strings.Fields(lineStr)
 
 		intSlice := make([]int, 0, len(lineSlice))
 		for _, ls := range lineSlice {
@@ -185,7 +209,7 @@ func GetCSInts(loader Loader) ([]int, error) {
 	split := strings.Split(data, ",")
 	output := make([]int, 0, len(split))
 	for _, s := range split {
-		num, err := strconv.Atoi(s)
+		num, err := strconv.Atoi(strings.TrimSpace(s))
 		if err != nil {
 			return nil, err
 		}
@@ -197,6 +221,7 @@ func GetCSInts(loader Loader) ([]int, error) {
 }
 
 // GetStringsGrid returns a 2D slice of strings where the width is the length of the first string and the height is the number of rows.
+// Every row must be the same width as the first.
 func GetStringsGrid(loader Loader) ([][]string, error) {
 	data, err := GetStrings(loader)
 	if err != nil {
@@ -208,6 +233,10 @@ func GetStringsGrid(loader Loader) ([][]string, error) {
 
 	output := make([][]string, height)
 	for i, d := range data {
+		if len(d) != width {
+			return nil, fmt.Errorf("grid row %d has width %d, expected %d", i+1, len(d), width)
+		}
+
 		row := make([]string, width)
 		for j := 0; j < len(d); j++ {
 			row[j] = string(d[j])

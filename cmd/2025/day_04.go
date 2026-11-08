@@ -2,11 +2,13 @@ package main
 
 import (
 	"vaughany.com/advent_of_code_go/internal/loaders"
+	"vaughany.com/advent_of_code_go/internal/runner"
 )
 
-func (cfg *config) day04() error {
-	return runDayWithInput(
-		cfg,
+func (cfg *config) day04(loader loaders.Loader) error {
+	return runner.RunDay(
+		cfg.Options,
+		loader,
 		loaders.GetStrings,
 		cfg.day04part1,
 		cfg.day04part2,

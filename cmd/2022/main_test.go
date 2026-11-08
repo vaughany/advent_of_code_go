@@ -14,7 +14,7 @@ func TestDay01(t *testing.T) {
 	)
 
 	loader := loaders.NewLoader(embeddedFiles, 2022, 1, false)
-	instructions, err := loaders.GetInts(loader)
+	instructions, err := loaders.GetIntGroups(loader)
 	if err != nil {
 		t.Error(err)
 	}

@@ -11,7 +11,7 @@ func (cfg *config) day01(loader loaders.Loader) error {
 	// timingStart := time.Now()
 
 	// 'instructions' can vary in type, depending on if we're dealing with ints, strings, bytes etc.
-	instructions, err := loaders.GetInts(loader)
+	instructions, err := loaders.GetIntGroups(loader)
 	if err != nil {
 		return err
 	}
@@ -32,50 +32,32 @@ func (cfg *config) day01(loader loaders.Loader) error {
 }
 
 // 2022-01-1: 70369
-func (cfg *config) day01part1(instructions []int) int {
-	var (
-		elves        = make(map[int]int, len(instructions))
-		elf          int
-		calorificElf int
-	)
+func (cfg *config) day01part1(instructions [][]int) int {
+	var calorificElf int
 
-	for _, ins := range instructions {
-		elves[elf] += ins
-
-		if ins == 0 {
-			if elves[elf] > calorificElf {
-				calorificElf = elves[elf]
-			}
-			elf++
-		}
+	for _, elf := range instructions {
+		calorificElf = max(calorificElf, day01sum(elf))
 	}
 
 	return calorificElf
 }
 
 // 2022-01-2: 203002
-func (cfg *config) day01part2(instructions []int) int {
-	var (
-		elves = make(map[int]int, len(instructions))
-		elf   int
-	)
-
-	for _, ins := range instructions {
-		elves[elf] += ins
-
-		if ins == 0 {
-			elf++
-		}
+func (cfg *config) day01part2(instructions [][]int) int {
+	totals := make([]int, 0, len(instructions))
+	for _, elf := range instructions {
+		totals = append(totals, day01sum(elf))
 	}
 
-	keys := make([]int, 0, len(elves))
-	for key := range elves {
-		keys = append(keys, key)
+	sort.Sort(sort.Reverse(sort.IntSlice(totals)))
+
+	return totals[0] + totals[1] + totals[2]
+}
+
+func day01sum(calories []int) (total int) {
+	for _, c := range calories {
+		total += c
 	}
 
-	sort.Slice(keys, func(i, j int) bool {
-		return elves[keys[i]] > elves[keys[j]]
-	})
-
-	return elves[keys[0]] + elves[keys[1]] + elves[keys[2]]
+	return total
 }

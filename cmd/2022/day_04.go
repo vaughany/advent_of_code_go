@@ -49,7 +49,7 @@ func (cfg *config) day04bothParts(instructions []string) (int, int) {
 		s2s, _ = strconv.Atoi(s2[0])
 		s2e, _ = strconv.Atoi(s2[1])
 
-		if cfg.debug {
+		if cfg.Debug {
 			fmt.Println(s1s, s1e, s2s, s2e)
 		}
 
