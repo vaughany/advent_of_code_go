@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
-	"math/rand"
+	"math/rand/v2"
 	"net/http"
 	"os"
 	"strings"
@@ -57,25 +57,28 @@ func PrintAllFilenames(fsys fs.FS) error {
 	return nil
 }
 
+// loadCookie returns the adventofcode.com session cookie from the AOC_SESSION environment variable if it is set,
+// otherwise from a .cookie file in the current directory.
 func loadCookie() (string, error) {
-	// Load cookie from file
+	if cookie := strings.TrimSpace(os.Getenv("AOC_SESSION")); cookie != "" {
+		return cookie, nil
+	}
+
 	cookieBytes, err := os.ReadFile(".cookie")
 	if err != nil {
-		return "", fmt.Errorf("failed to read .cookie file: %w", err)
+		return "", fmt.Errorf("AOC_SESSION is not set and failed to read .cookie file: %w", err)
 	}
-	cookie := strings.TrimSpace(string(cookieBytes))
 
-	// Validate cookie length
-	if len(cookie) != 128 {
-		return "", errors.New("session cookie must be exactly 128 characters")
+	cookie := strings.TrimSpace(string(cookieBytes))
+	if cookie == "" {
+		return "", errors.New("session cookie in .cookie file is empty")
 	}
 
 	return cookie, nil
 }
 
 // GetPuzzleInput downloads a puzzle input file for the given year and day.
-// It reads the session cookie from a .cookie file in the current directory.
-// The session cookie must be exactly 128 characters.
+// It reads the session cookie from the AOC_SESSION environment variable, or a .cookie file in the current directory.
 // If the input is not available, the returned error wraps ErrNotFound.
 func GetPuzzleInput(year, day int) error {
 	// Load that cookie.
@@ -87,7 +90,7 @@ func GetPuzzleInput(year, day int) error {
 	client := &http.Client{Timeout: 10 * time.Second}
 
 	url := fmt.Sprintf("https://adventofcode.com/%d/day/%d/input", year, day)
-	output.Info(fmt.Sprintf("Fetching %s...", url))
+	output.Infof("Fetching %s...", url)
 
 	req, err := http.NewRequest(http.MethodGet, url, nil)
 	if err != nil {
@@ -132,7 +135,7 @@ func GetPuzzleInput(year, day int) error {
 		return err
 	}
 
-	output.Info(fmt.Sprintf("%d bytes written to %s.", len(bodyBytes), filename))
+	output.Infof("%d bytes written to %s.", len(bodyBytes), filename)
 
 	return nil
 }
@@ -158,14 +161,14 @@ func ServeInputs(fsys fs.FS, address string) error {
 }
 
 // GetAllPuzzleInputs downloads Advent of Code input files for a range of years and days.
-// It reads the session cookie from a .cookie file in the current directory.
+// It reads the session cookie from the AOC_SESSION environment variable, or a .cookie file in the current directory.
 // startYear and endYear define the range of years to download (inclusive).
 // skipExisting will skip files that already exist if true.
 func GetAllPuzzleInputs(startYear, endYear int, skipExisting bool) error {
 	failedDownloads := 0
 
 	for year := startYear; year <= endYear; year++ {
-		output.Info(fmt.Sprintf("Year %d", year))
+		output.Infof("Year %d", year)
 
 		for day := 1; day <= aocconfig.DaysInYear(year); day++ {
 			filename := fmt.Sprintf("./cmd/%d/inputs/%02d.txt", year, day)
@@ -173,25 +176,25 @@ func GetAllPuzzleInputs(startYear, endYear int, skipExisting bool) error {
 			// Skip if file exists and skipExisting is true
 			if skipExisting {
 				if fi, err := os.Stat(filename); err == nil && fi.Size() > 0 {
-					output.Info(fmt.Sprintf("skipping %d day %02d (already exists and is not empty)", year, day))
+					output.Infof("skipping %d day %02d (already exists and is not empty)", year, day)
 					continue
 				}
 			}
 
-			output.Info(fmt.Sprintf("Downloading %d day %02d", year, day))
+			output.Infof("Downloading %d day %02d", year, day)
 			err := GetPuzzleInput(year, day)
 			switch {
 			case errors.Is(err, ErrNotFound):
-				output.Info(fmt.Sprintf("day %02d not available (404)", day))
+				output.Infof("day %02d not available (404)", day)
 			case err != nil:
 				// For other errors, log and count as failure
-				output.Info(fmt.Sprintf("failed to download: %v", err))
+				output.Infof("failed to download: %v", err)
 				failedDownloads++
 			}
 
 			// Rate limiting delay, after every request whether it succeeded or not.
-			sleepSeconds := 5 + rand.Intn(6)
-			output.Info(fmt.Sprintf("sleeping for %d seconds", sleepSeconds))
+			sleepSeconds := 5 + rand.IntN(6)
+			output.Infof("sleeping for %d seconds", sleepSeconds)
 			time.Sleep(time.Second * time.Duration(sleepSeconds))
 		}
 	}

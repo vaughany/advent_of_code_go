@@ -58,14 +58,12 @@ func (l *Loader) GetStrings() ([]string, error) {
 
 // GetString takes a one-line file and returns a string.
 func (l *Loader) GetString() (string, error) {
-	var output []string
-
-	output, err := l.GetStrings()
+	lines, err := l.GetStrings()
 	if err != nil {
 		return "", err
 	}
 
-	return output[0], nil
+	return lines[0], nil
 }
 
 //
@@ -81,14 +79,12 @@ func GetStrings(loader Loader) ([]string, error) {
 
 // GetString takes a one-line file and returns a string.
 func GetString(loader Loader) (string, error) {
-	var output []string
-
-	output, err := GetStrings(loader)
+	lines, err := GetStrings(loader)
 	if err != nil {
 		return "", err
 	}
 
-	return output[0], nil
+	return lines[0], nil
 }
 
 // GetInts takes a file where every line is an int, and returns a slice of ints.
@@ -99,17 +95,17 @@ func GetInts(loader Loader) ([]int, error) {
 		return nil, err
 	}
 
-	output := make([]int, 0, len(data))
+	result := make([]int, 0, len(data))
 	for i, line := range data {
 		num, err := strconv.Atoi(line)
 		if err != nil {
 			return nil, fmt.Errorf("line %d: %w", i+1, err)
 		}
 
-		output = append(output, num)
+		result = append(result, num)
 	}
 
-	return output, nil
+	return result, nil
 }
 
 // GetIntGroups takes a file of ints, one per line, in groups separated by blank lines, and returns a slice of groups.
@@ -120,13 +116,13 @@ func GetIntGroups(loader Loader) ([][]int, error) {
 	}
 
 	var (
-		output [][]int
+		result [][]int
 		group  []int
 	)
 	for i, line := range data {
 		if line == "" {
 			if len(group) > 0 {
-				output = append(output, group)
+				result = append(result, group)
 				group = nil
 			}
 
@@ -142,22 +138,20 @@ func GetIntGroups(loader Loader) ([][]int, error) {
 	}
 
 	if len(group) > 0 {
-		output = append(output, group)
+		result = append(result, group)
 	}
 
-	return output, nil
+	return result, nil
 }
 
 // GetInt takes a one-line file and returns an int.
 func GetInt(loader Loader) (int, error) {
-	var output []int
-
-	output, err := GetInts(loader)
+	nums, err := GetInts(loader)
 	if err != nil {
 		return 0, err
 	}
 
-	return output[0], nil
+	return nums[0], nil
 }
 
 // Get2DInts takes a file where every line is multiple ints separated by whitespace, and returns [][]int (2D slice of ints).
@@ -167,7 +161,7 @@ func Get2DInts(loader Loader) ([][]int, error) {
 		return nil, err
 	}
 
-	output := make([][]int, 0, len(input))
+	result := make([][]int, 0, len(input))
 	for _, lineStr := range input {
 		lineSlice := strings.Fields(lineStr)
 
@@ -181,22 +175,20 @@ func Get2DInts(loader Loader) ([][]int, error) {
 			intSlice = append(intSlice, thisInt)
 		}
 
-		output = append(output, intSlice)
+		result = append(result, intSlice)
 	}
 
-	return output, nil
+	return result, nil
 }
 
 // GetBytes takes a one-line file and returns a slice of bytes.
 func GetBytes(loader Loader) ([]byte, error) {
-	var output string
-
-	output, err := GetString(loader)
+	line, err := GetString(loader)
 	if err != nil {
 		return []byte{}, err
 	}
 
-	return []byte(output), nil
+	return []byte(line), nil
 }
 
 // GetCSInts takes a one-line file where each data point is a comma-separated int, and returns a slice of ints.
@@ -207,17 +199,17 @@ func GetCSInts(loader Loader) ([]int, error) {
 	}
 
 	split := strings.Split(data, ",")
-	output := make([]int, 0, len(split))
+	result := make([]int, 0, len(split))
 	for _, s := range split {
 		num, err := strconv.Atoi(strings.TrimSpace(s))
 		if err != nil {
 			return nil, err
 		}
 
-		output = append(output, num)
+		result = append(result, num)
 	}
 
-	return output, nil
+	return result, nil
 }
 
 // GetStringsGrid returns a 2D slice of strings where the width is the length of the first string and the height is the number of rows.
@@ -231,7 +223,7 @@ func GetStringsGrid(loader Loader) ([][]string, error) {
 	width := len(data[0])
 	height := len(data)
 
-	output := make([][]string, height)
+	result := make([][]string, height)
 	for i, d := range data {
 		if len(d) != width {
 			return nil, fmt.Errorf("grid row %d has width %d, expected %d", i+1, len(d), width)
@@ -241,8 +233,8 @@ func GetStringsGrid(loader Loader) ([][]string, error) {
 		for j := 0; j < len(d); j++ {
 			row[j] = string(d[j])
 		}
-		output[i] = row
+		result[i] = row
 	}
 
-	return output, nil
+	return result, nil
 }

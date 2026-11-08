@@ -2,6 +2,7 @@ package output
 
 import (
 	"fmt"
+	"os"
 	"time"
 )
 
@@ -27,14 +28,35 @@ const (
 	colourNYI    colourInfoType = "\u001b[90m" // Dark gray
 )
 
+// useColour is false if the NO_COLOR environment variable is set (https://no-color.org/),
+// or if stdout is not a terminal (e.g. output is piped or redirected to a file).
+var useColour = colourEnabled()
+
+func colourEnabled() bool {
+	if _, ok := os.LookupEnv("NO_COLOR"); ok {
+		return false
+	}
+
+	fi, err := os.Stdout.Stat()
+	if err != nil {
+		return false
+	}
+
+	return fi.Mode()&os.ModeCharDevice != 0
+}
+
 func sendToLog(colour colourInfoType, contents string) {
+	if !useColour {
+		fmt.Println(contents)
+
+		return
+	}
+
 	fmt.Printf("%s%s%s\n", colour, contents, colourReset)
 }
 
 func sendToLogF(colour colourInfoType, format string, args ...any) {
-	fmt.Printf("%s", colour)
-	fmt.Printf(format, args...)
-	fmt.Printf("%s\n", colourReset)
+	sendToLog(colour, fmt.Sprintf(format, args...))
 }
 
 func answer(part string, output any) {
@@ -66,6 +88,11 @@ func Info(text string) {
 	sendToLog(colourInfo, text)
 }
 
+// Infof formats according to a format specifier and displays the result as informational text in yellow.
+func Infof(format string, args ...any) {
+	sendToLogF(colourInfo, format, args...)
+}
+
 // NotYetImplemented displays a "Not yet implemented" message in dark gray.
 func NotYetImplemented() {
 	sendToLog(colourNYI, "Not yet implemented")
@@ -88,7 +115,7 @@ func TimeInfo(timeType TimeInfoType, timeDuration time.Duration) {
 	case InfoTypeEverything:
 		prefix = "Everything took "
 	case InfoTypeWholeRun:
-		prefix = "\nThe whole run took "
+		prefix = "The whole run took "
 	default:
 		prefix = "Timing: "
 	}

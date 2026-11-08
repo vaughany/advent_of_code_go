@@ -66,8 +66,8 @@ func Run(y Year) error {
 	flag.IntVar(&day, "day", day, "run only this day")
 	flag.BoolVar(&runAllDays, "all-days", runAllDays, "run all days (overrides '-day')")
 
-	getInput := flag.Bool("get-input", false, "fetches today's input (uses the cookie stored in '.cookie')")
-	getAllInputs := flag.Bool("get-all-inputs", false, "fetches all inputs for all previous years (uses the cookie stored in '.cookie')")
+	getInput := flag.Bool("get-input", false, "fetches today's input (uses the AOC_SESSION env var, or the cookie stored in '.cookie')")
+	getAllInputs := flag.Bool("get-all-inputs", false, "fetches all inputs for all previous years (uses the AOC_SESSION env var, or the cookie stored in '.cookie')")
 	webserver := flag.Bool("webserver", false, "launch web server to see input files")
 	version := flag.Bool("version", false, "version info")
 	listFiles := flag.Bool("list-files", false, "list embedded files")
@@ -101,6 +101,7 @@ func Run(y Year) error {
 			}
 		}
 
+		fmt.Println()
 		output.TimeInfo(output.InfoTypeWholeRun, time.Since(startup))
 
 		return nil
