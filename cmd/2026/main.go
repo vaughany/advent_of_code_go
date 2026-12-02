@@ -22,7 +22,7 @@ func main() {
 		Options: &cfg.Options,
 		Solutions: map[int]runner.Solution{
 			1: cfg.day01,
-			// 2:  cfg.day02,
+			2: cfg.day02,
 			// 3:  cfg.day03,
 			// 4:  cfg.day04,
 			// 5:  cfg.day05,
