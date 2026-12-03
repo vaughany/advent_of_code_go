@@ -66,6 +66,33 @@ func (l *Loader) GetString() (string, error) {
 	return lines[0], nil
 }
 
+// GetStringsGrid returns a 2D slice of strings where the width is the length of the first string and the height is the number of rows.
+// Every row must be the same width as the first.
+func (l *Loader) GetStringsGrid() ([][]string, error) {
+	data, err := l.GetStrings()
+	if err != nil {
+		return nil, err
+	}
+
+	width := len(data[0])
+	height := len(data)
+
+	result := make([][]string, height)
+	for i, d := range data {
+		if len(d) != width {
+			return nil, fmt.Errorf("grid row %d has width %d, expected %d", i+1, len(d), width)
+		}
+
+		row := make([]string, width)
+		for j := 0; j < len(d); j++ {
+			row[j] = string(d[j])
+		}
+		result[i] = row
+	}
+
+	return result, nil
+}
+
 //
 
 //
