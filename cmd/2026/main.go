@@ -25,7 +25,7 @@ func main() {
 			2: cfg.day02,
 			3: cfg.day03,
 			4: cfg.day04,
-			// 5:  cfg.day05,
+			5: cfg.day05,
 			// 6:  cfg.day06,
 			// 7:  cfg.day07,
 			// 8:  cfg.day08,
